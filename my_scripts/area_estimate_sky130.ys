@@ -1,0 +1,29 @@
+# area_estimate.ys — SKY130 synthesis
+
+# Read the generated Verilog
+read_verilog hw/gen/Shapley.v
+
+# Set top module
+hierarchy -top Shapley
+
+# Synthesis passes (same as before)
+proc
+flatten
+opt
+fsm
+opt
+memory
+opt
+techmap
+opt
+
+# Map to SKY130 standard cells instead of generic gates
+dfflibmap -liberty my_scripts/sky130_fd_sc_hd__tt_025C_1v80.lib
+abc -liberty my_scripts/sky130_fd_sc_hd__tt_025C_1v80.lib
+opt_clean
+
+# Print area statistics (now in real standard cell units)
+stat -liberty my_scripts/sky130_fd_sc_hd__tt_025C_1v80.lib
+
+# Write the mapped netlist
+write_verilog -noattr hw/gen/Shapley_sky130.v
